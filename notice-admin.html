@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon.png">
+<title>公告管理 · 坐牢时间</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1000px 500px at 10% -10%, #dbe7ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, #e9e0ff 0%, transparent 55%),
+      #f5f7fb;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    padding: 20px 14px 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { margin: 4px 0 4px; font-size: 22px; letter-spacing: .5px; }
+  .sub { margin: 0 0 16px; font-size: 12px; color: #6b7280; }
+  .card {
+    background: #fff;
+    border: 1px solid #e6e9f2;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(30, 41, 59, .07);
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 14px; }
+  .preview {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #dc2626;
+  }
+  .preview .label { font-size: 10.5px; font-weight: 700; margin-bottom: 2px; }
+  .preview .text { font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .meta { margin-top: 8px; font-size: 11px; color: #9ca3af; }
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    border: 1.5px solid #e6e9f2;
+    border-radius: 12px;
+    background: #f7f8fc;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #111827;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+  }
+  textarea:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, .14); }
+  input[type=password], input[type=text] {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid #e6e9f2;
+    border-radius: 12px;
+    background: #f7f8fc;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #111827;
+    outline: none;
+    font-family: inherit;
+  }
+  input:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, .14); }
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  button {
+    height: 44px;
+    border-radius: 12px;
+    border: 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .15s;
+  }
+  .btn-main { flex: 1; background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 8px 18px rgba(220, 38, 38, .24); }
+  .btn-main:hover { transform: translateY(-1px); }
+  .btn-main:disabled { opacity: .6; cursor: default; transform: none; }
+  .btn-ghost { padding: 0 16px; background: #fff; border: 1.5px solid #e6e9f2; color: #6b7280; font-weight: 600; }
+  .btn-ghost:hover { border-color: #2563eb; color: #2563eb; }
+  .btn-small { height: 36px; padding: 0 14px; font-size: 12.5px; font-weight: 600; border-radius: 10px; background: #2563eb; color: #fff; }
+  .token-row { display: flex; gap: 8px; }
+  .token-row input { flex: 1; }
+  .status { margin-top: 10px; font-size: 12px; line-height: 1.7; }
+  .status.ok { color: #15803d; }
+  .status.err { color: #b91c1c; }
+  .status.info { color: #6b7280; }
+  .help { font-size: 11.5px; color: #6b7280; line-height: 1.9; margin: 10px 0 0; padding-left: 18px; }
+  .help code { background: #eef2ff; color: #2563eb; padding: 1px 5px; border-radius: 5px; font-size: 11px; }
+  .link { color: #2563eb; font-size: 12.5px; text-decoration: none; }
+  .foot { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 16px; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>公告管理</h1>
+  <p class="sub">坐牢时间 · 在这里发布/修改 App 底部的红字通知，随时可改</p>
+
+  <div class="card">
+    <h2>当前公告预览</h2>
+    <div class="preview">
+      <div class="label">最新通知</div>
+      <div class="text" id="previewText">加载中…</div>
+    </div>
+    <div class="meta" id="previewMeta"></div>
+  </div>
+
+  <div class="card">
+    <h2>编辑并发布</h2>
+    <textarea id="noticeInput" placeholder="输入要显示在 App 底部的最新通知（红字）…"></textarea>
+    <div class="btn-row">
+      <button class="btn-main" id="btnPublish">发布公告</button>
+      <button class="btn-ghost" id="btnClear">清空公告</button>
+    </div>
+    <div class="status info" id="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>GitHub 授权（只需保存一次）</h2>
+    <div class="token-row">
+      <input type="password" id="tokenInput" placeholder="粘贴 GitHub 令牌（github_pat_… 或 ghp_…）" autocomplete="off">
+      <button class="btn-small" id="btnSaveToken" style="height:42px">保存</button>
+    </div>
+    <ol class="help">
+      <li>打开 GitHub → 右上角头像 → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
+      <li>Repository access 选 <code>Only select repositories</code>，勾选 <code>tunianovo/zuolaoshijian</code></li>
+      <li>Repository permissions 里把 <b>Contents</b> 设为 <b>Read and write</b></li>
+      <li>生成后复制令牌，粘贴到上面点「保存」（只保存在你当前浏览器，不会上传）</li>
+      <li>之后每次只需要：输入通知内容 → 点「发布公告」，约 1 分钟后 App 刷新即可看到</li>
+    </ol>
+    <div class="status info" id="tokenStatus"></div>
+  </div>
+
+  <div class="foot">
+    <a class="link" href="index.html">← 返回下载页</a> ·
+    <a class="link" href="https://github.com/tunianovo/zuolaoshijian/blob/main/notice.json" target="_blank" rel="noopener">在 GitHub 查看 notice.json</a>
+  </div>
+</div>
+<script>
+'use strict';
+const TOKEN_KEY = 'zl_gh_token';
+const API_URL = 'https://api.github.com/repos/tunianovo/zuolaoshijian/contents/notice.json';
+const RAW_NOTICE_URL = 'notice.json';
+const $ = id => document.getElementById(id);
+
+function b64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function nowText() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function setStatus(id, msg, cls) {
+  const el = $(id);
+  el.textContent = msg || '';
+  el.className = 'status ' + (cls || 'info');
+}
+function renderPreview(text, updatedAt) {
+  $('previewText').textContent = (text || '').trim() || '暂无最新通知';
+  $('previewMeta').textContent = updatedAt ? '更新时间：' + updatedAt : '';
+}
+
+async function loadNotice() {
+  try {
+    const r = await fetch(RAW_NOTICE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const data = await r.json();
+    renderPreview(data.notice, data.updatedAt);
+    if (!$('noticeInput').value) $('noticeInput').value = data.notice || '';
+  } catch (e) {
+    renderPreview('', '');
+    $('previewMeta').textContent = '读取公告失败：' + (e.message || e);
+  }
+}
+
+function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+function refreshTokenStatus() {
+  const t = getToken();
+  if (t) {
+    setStatus('tokenStatus', '已保存令牌（' + t.slice(0, 7) + '…），如需更换可重新粘贴保存', 'ok');
+    $('tokenInput').placeholder = '已保存令牌，粘贴新令牌可替换';
+  } else {
+    setStatus('tokenStatus', '尚未保存令牌', 'info');
+  }
+}
+
+$('btnSaveToken').addEventListener('click', () => {
+  const v = $('tokenInput').value.trim();
+  if (!v) { setStatus('tokenStatus', '请输入令牌', 'err'); return; }
+  try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+  $('tokenInput').value = '';
+  refreshTokenStatus();
+});
+
+async function publish(text) {
+  const token = getToken();
+  if (!token) {
+    setStatus('status', '请先在最下面保存 GitHub 令牌', 'err');
+    return;
+  }
+  $('btnPublish').disabled = true;
+  $('btnClear').disabled = true;
+  setStatus('status', '正在发布…', 'info');
+  try {
+    // 1. 获取当前 notice.json 的 sha
+    const g = await fetch(API_URL + '?ref=main&t=' + Date.now(), {
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+    });
+    if (g.status === 401) throw new Error('GitHub 令牌无效或已过期，请重新生成并保存');
+    let sha = null;
+    if (g.ok) {
+      const gj = await g.json();
+      sha = gj.sha;
+    } else if (g.status !== 404) {
+      throw new Error('读取公告失败（HTTP ' + g.status + '）');
+    }
+    // 2. 提交新内容
+    const contentObj = { notice: text, updatedAt: nowText() };
+    const body = {
+      message: (text ? '更新通知: ' + text.slice(0, 30) : '清空通知'),
+      content: b64Utf8(JSON.stringify(contentObj, null, 2) + '\n'),
+      branch: 'main'
+    };
+    if (sha) body.sha = sha;
+    const p = await fetch(API_URL, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!p.ok) {
+      let msg = 'HTTP ' + p.status;
+      try { const pj = await p.json(); if (pj.message) msg += '：' + pj.message; } catch (e) {}
+      if (p.status === 403) msg += '（请确认令牌对该仓库有 Contents 读写权限）';
+      if (p.status === 409) msg += '（公告刚被别人修改过，请刷新后重试）';
+      throw new Error('发布失败：' + msg);
+    }
+    renderPreview(contentObj.notice, contentObj.updatedAt);
+    setStatus('status', '发布成功！GitHub Pages 约 1 分钟后生效，App 重新打开或点「刷新」即可看到最新通知。', 'ok');
+  } catch (e) {
+    setStatus('status', e.message || String(e), 'err');
+  } finally {
+    $('btnPublish').disabled = false;
+    $('btnClear').disabled = false;
+  }
+}
+
+$('btnPublish').addEventListener('click', () => {
+  const text = $('noticeInput').value.trim();
+  if (!text) { setStatus('status', '通知内容为空；如需清空请点「清空公告」', 'err'); return; }
+  publish(text);
+});
+$('btnClear').addEventListener('click', () => {
+  if (!confirm('确定清空公告吗？清空后 App 显示“暂无最新通知”')) return;
+  $('noticeInput').value = '';
+  publish('');
+});
+
+refreshTokenStatus();
+loadNotice();
+</script>
+</body>
+</html>
