@@ -10,7 +10,7 @@
 ## 文件说明
 
 - `index.html` — 下载引导页
-- `zuolaoshijian.apk` — 安卓安装包（v1.0，Android 8.0+）
+- `zuolaoshijian.apk` — 安卓安装包（v1.1，Android 8.0+，课表数据来自学校教务系统，登录走教务系统/统一身份认证，支持邮箱验证码等流程）
 - `web/` — 网页版课表（免安装）
 - `icon.png` — 应用图标
 
